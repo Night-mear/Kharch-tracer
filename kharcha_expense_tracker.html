@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#10131d">
+<title>Kharcha — Expense Tracker</title>
+<style>
+:root{--bg:#0d1018;--panel:#171c29;--panel2:#202738;--text:#f4f6fb;--muted:#9aa5b8;--line:#2b3447;--green:#55d6a0;--red:#ff7785;--blue:#8aa8ff;--yellow:#ffd36e}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 10% 0%,#1c2840 0,transparent 32%),var(--bg);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+.wrap{max-width:1000px;margin:auto;padding:24px 16px 50px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:22px}.brand{font-size:24px;font-weight:800;letter-spacing:-.7px}.brand span{color:var(--green)}.sub{color:var(--muted);font-size:13px;margin-top:3px}
+.pill{border:1px solid var(--line);background:#151b28;color:var(--muted);padding:8px 12px;border-radius:999px;font-size:12px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px}.card,.panel{background:linear-gradient(145deg,#1b2231,#151a26);border:1px solid var(--line);border-radius:18px;padding:17px;box-shadow:0 12px 35px #0002}.label{font-size:12px;color:var(--muted)}.amount{font-size:clamp(22px,4vw,30px);font-weight:800;margin-top:8px;letter-spacing:-.8px}.green{color:var(--green)}.red{color:var(--red)}.blue{color:var(--blue)}
+.main{display:grid;grid-template-columns: minmax(0, .9fr) minmax(0,1.3fr);gap:14px;align-items:start}.panel h2{font-size:16px;margin:0 0 15px}.field{margin-bottom:12px}.field label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px}
+input,select{width:100%;background:#101521;border:1px solid var(--line);color:var(--text);padding:12px;border-radius:11px;font:inherit;outline:none}input:focus,select:focus{border-color:var(--blue)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.types{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}.type{padding:10px;border:1px solid var(--line);background:#111725;color:var(--muted);border-radius:11px;cursor:pointer}.type.active.exp{border-color:var(--red);color:var(--red);background:#321d29}.type.active.inc{border-color:var(--green);color:var(--green);background:#173027}
+button{font:inherit;cursor:pointer;border:0}.primary{width:100%;background:var(--green);color:#082116;font-weight:800;padding:12px;border-radius:11px}.secondary{background:#273149;color:var(--text);border:1px solid var(--line);padding:9px 12px;border-radius:10px}.danger{color:var(--red);background:transparent;padding:6px 9px;border-radius:8px}
+.budgetline{height:8px;background:#30394c;border-radius:99px;overflow:hidden;margin:10px 0 7px}.budgetfill{height:100%;background:var(--green);width:0%;transition:width .2s}.budgetmeta{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
+.historyhead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}.historyhead h2{margin:0}.filters{display:flex;gap:8px;margin-bottom:12px}.filters select{padding:9px;font-size:12px}
+.item{display:flex;align-items:center;gap:11px;padding:12px 0;border-bottom:1px solid var(--line)}.item:last-child{border:0}.emoji{width:39px;height:39px;display:grid;place-items:center;background:#273149;border-radius:12px;font-size:18px;flex-shrink:0}.details{min-width:0;flex:1}.details strong{font-size:13px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.details small{color:var(--muted);font-size:11px}.right{text-align:right;white-space:nowrap}.right strong{font-size:13px}.empty{text-align:center;color:var(--muted);padding:28px 8px;font-size:13px}
+.budgetbox{margin-top:14px}.budgetform{display:flex;gap:8px;margin-top:10px}.budgetform input{min-width:0}.foot{text-align:center;color:#68748a;font-size:11px;margin-top:20px}
+@media(max-width:700px){.wrap{padding:18px 12px 35px}.main{grid-template-columns:1fr}.cards{gap:8px}.card{padding:13px}.amount{font-size:21px}.top{align-items:flex-start}.pill{font-size:10px}.historyhead{align-items:flex-start}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div><div class="brand">kharcha<span>.</span></div><div class="sub">Apne paise ka hisaab, bina tension.</div></div>
+    <div class="pill">🔒 Data isi device par save hota hai</div>
+  </header>
+
+  <section class="cards">
+    <div class="card"><div class="label">Available balance</div><div class="amount blue" id="balance">₹0</div></div>
+    <div class="card"><div class="label">This month's income</div><div class="amount green" id="income">₹0</div></div>
+    <div class="card"><div class="label">This month's expenses</div><div class="amount red" id="expense">₹0</div></div>
+  </section>
+
+  <div class="main">
+    <section>
+      <div class="panel">
+        <h2>＋ Nayi entry</h2>
+        <div class="types">
+          <button class="type active exp" id="expenseType" type="button">− Expense</button>
+          <button class="type inc" id="incomeType" type="button">＋ Income</button>
+        </div>
+        <form id="entryForm">
+          <div class="field"><label for="amount">Amount (₹)</label><input id="amount" type="number" min="1" step="0.01" placeholder="Jaise 150" required></div>
+          <div class="field"><label for="note">Kis cheez ke liye?</label><input id="note" maxlength="60" placeholder="Jaise lunch, recharge..." required></div>
+          <div class="row">
+            <div class="field"><label for="category">Category</label><select id="category"></select></div>
+            <div class="field"><label for="date">Date</label><input id="date" type="date" required></div>
+          </div>
+          <button class="primary" type="submit">Save entry</button>
+        </form>
+      </div>
+
+      <div class="panel budgetbox">
+        <h2>🎯 Monthly budget</h2>
+        <div class="amount" id="budgetAmount">Not set</div>
+        <div class="budgetline"><div class="budgetfill" id="budgetFill"></div></div>
+        <div class="budgetmeta"><span id="budgetUsed">₹0 spent</span><span id="budgetLeft">Set a limit</span></div>
+        <div class="budgetform"><input id="budgetInput" type="number" min="1" placeholder="Budget amount ₹"><button class="secondary" id="saveBudget" type="button">Set</button></div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="historyhead"><h2>Recent transactions</h2><button class="secondary" id="exportBtn" type="button">Export CSV ↓</button></div>
+      <div class="filters">
+        <select id="monthFilter" aria-label="Month filter"></select>
+        <select id="kindFilter" aria-label="Type filter"><option value="all">All entries</option><option value="expense">Expenses</option><option value="income">Income</option></select>
+      </div>
+      <div id="history"></div>
+    </section>
+  </div>
+  <div class="foot">Tip: Har chhota kharcha bhi add karoge, tabhi total sahi dikhega.</div>
+</div>
+<script>
+(() => {
+  const KEY='kharcha_entries_v1', BKEY='kharcha_budget_v1';
+  const categories={
+    expense:[['🍔','Food'],['🚌','Travel'],['🛍️','Shopping'],['🎮','Gaming'],['📱','Recharge'],['📚','Study'],['🏠','Home'],['✨','Other']],
+    income:[['💼','Work'],['🎁','Gift'],['💰','Pocket money'],['✨','Other']]
+  };
+  let entries=load(KEY,[]), budget=Number(localStorage.getItem(BKEY)||0), kind='expense';
+  const $=id=>document.getElementById(id);
+  const money=n=>'₹'+Number(n||0).toLocaleString('en-IN',{maximumFractionDigits:2});
+  const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+  function load(k,f){try{return JSON.parse(localStorage.getItem(k))??f}catch{return f}}
+  function save(){localStorage.setItem(KEY,JSON.stringify(entries));localStorage.setItem(BKEY,String(budget))}
+  function monthKey(date){return date.slice(0,7)}
+  function labelDate(s){return new Date(s+'T00:00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})}
+  function setKind(k){kind=k;$('expenseType').classList.toggle('active',k==='expense');$('incomeType').classList.toggle('active',k==='income');fillCategories()}
+  function fillCategories(){ $('category').innerHTML=categories[kind].map(([e,n])=>`<option value="${n}">${e} ${n}</option>`).join('') }
+  function initMonthFilter(){
+    const months=[...new Set([monthKey(today()),...entries.map(x=>monthKey(x.date))])].sort().reverse();
+    $('monthFilter').innerHTML='<option value="all">All months</option>'+months.map(m=>`<option value="${m}">${new Date(m+'-02').toLocaleDateString('en-IN',{month:'long',year:'numeric'})}</option>`).join('');
+    $('monthFilter').value=monthKey(today());
+  }
+  function render(){
+    const current=monthKey(today()), currentRows=entries.filter(x=>monthKey(x.date)===current);
+    const sum=(arr,k)=>arr.filter(x=>x.kind===k).reduce((a,x)=>a+Number(x.amount),0);
+    $('balance').textContent=money(sum(entries,'income')-sum(entries,'expense'));
+    $('income').textContent=money(sum(currentRows,'income'));
+    $('expense').textContent=money(sum(currentRows,'expense'));
+    $('budgetAmount').textContent=budget?money(budget):'Not set';
+    const spent=sum(currentRows,'expense'), pct=budget?Math.min(100,spent/budget*100):0;
+    $('budgetFill').style.width=pct+'%';$('budgetFill').style.background=spent>budget?'var(--red)':'var(--green)';
+    $('budgetUsed').textContent=money(spent)+' spent';$('budgetLeft').textContent=budget?(spent>budget?money(spent-budget)+' over':money(budget-spent)+' left'):'Set a limit';
+    const mf=$('monthFilter').value, kf=$('kindFilter').value;
+    const rows=entries.filter(x=>(mf==='all'||monthKey(x.date)===mf)&&(kf==='all'||x.kind===kf)).sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id);
+    $('history').innerHTML=rows.length?rows.map(x=>{
+      const cat=categories[x.kind].find(c=>c[1]===x.category), emoji=cat?cat[0]:'•';
+      return `<div class="item"><div class="emoji">${emoji}</div><div class="details"><strong>${esc(x.note)}</strong><small>${esc(x.category)} · ${labelDate(x.date)}</small></div><div class="right"><strong class="${x.kind==='income'?'green':'red'}">${x.kind==='income'?'+':'−'}${money(x.amount)}</strong><br><button class="danger" data-delete="${x.id}" aria-label="Delete entry">Delete</button></div></div>`;
+    }).join(''):'<div class="empty">Abhi koi entry nahi hai.<br>Apna pehla kharcha add karo 👆</div>';
+  }
+  function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+  $('expenseType').onclick=()=>setKind('expense');$('incomeType').onclick=()=>setKind('income');
+  $('date').value=today();
+  $('entryForm').addEventListener('submit',e=>{
+    e.preventDefault();const amount=Number($('amount').value),note=$('note').value.trim(),date=$('date').value;
+    if(!Number.isFinite(amount)||amount<=0||!note||!date)return;
+    entries.push({id:Date.now()+Math.random(),kind,amount,note,date,category:$('category').value});
+    save();e.target.reset();$('date').value=today();render();initMonthFilter();
+  });
+  $('history').addEventListener('click',e=>{
+    const b=e.target.closest('[data-delete]');if(!b)return;
+    if(confirm('Is entry ko delete karna hai?')){entries=entries.filter(x=>String(x.id)!==b.dataset.delete);save();initMonthFilter();render()}
+  });
+  $('saveBudget').onclick=()=>{const v=Number($('budgetInput').value);if(v>0){budget=v;save();$('budgetInput').value='';render()}};
+  $('monthFilter').onchange=render;$('kindFilter').onchange=render;
+  $('exportBtn').onclick=()=>{
+    const lines=[['Date','Type','Category','Note','Amount'],...entries.map(x=>[x.date,x.kind,x.category,x.note,x.amount])];
+    const csv=lines.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n');
+    const blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+    a.href=url;a.download='kharcha-transactions.csv';a.click();URL.revokeObjectURL(url);
+  };
+  fillCategories();initMonthFilter();render();
+})();
+</script>
+</body>
+</html>
