@@ -47,7 +47,9 @@ async function loadEntries(){
  $("entries").innerHTML=(data||[]).length?(data||[]).map(x=>`<div class="entry"><div><b>${escapeHtml(x.description)}</b><small>${x.entry_date}</small></div><strong class="${x.kind}">${x.kind==="income"?"+":"−"} ${money(x.amount)}</strong></div>`).join(""):"<p class='muted'>अभी कोई एंट्री नहीं है।</p>";
  window.myEntries=data||[];
 }
-function escapeHtml(s)$("csvBtn").onclick=()=>{
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+
+$("csvBtn").onclick=()=>{
  const rows=[
   ["तारीख","विवरण","प्रकार","रकम"],
   ...(window.myEntries||[]).map(x=>[
