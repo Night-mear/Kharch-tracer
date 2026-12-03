@@ -48,7 +48,7 @@ async function loadEntries(){
  window.myEntries=data||[];
 }
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
-$("csvBtn").onclick=()=>{const rows=[["तारीख","विवरण","प्रकार","रकम"],const SUPABASE_URL = "https://ygqromtyqhrdpddsynja.supabase.co";
+$("csvBtn").onclick=()=>{$("csvBtn").onclick=()=>{const rows=[["तारीख","विवरण","प्रकार","रकम"],...(window.myEntries||[]).map(x=>[x.entry_date,x.description,x.kind,x.amount])];const csv=rows.map(r=>r.map(v=>'"'+String(v??"").replaceAll('"','""')+'"').join(",")).join("\n");const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"}));a.download="night-kharcha.csv";a.click();URL.revokeObjectURL(a.href);};;
 const SUPABASE_ANON_KEY = "sb_publishable_CzJDBpguWinkIv-eMgbI5A_hZp4GNqD";(window.myEntries||[]).map(x=>[x.entry_date,x.description,x.kind,x.amount])];const csv=rows.map(r=>r.map(v=>'"'+String(v??"").replaceAll('"','""')+'"').join(",")).join("\n");const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"}));a.download="night-kharcha.csv";a.click();URL.revokeObjectURL(a.href);};
 async function loadAdmin(){
  const {data:role}=await supabase.from("user_roles").select("role").eq("user_id",currentUser.id).maybeSingle();
