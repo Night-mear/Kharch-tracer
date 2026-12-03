@@ -47,7 +47,20 @@ async function loadEntries(){
  $("entries").innerHTML=(data||[]).length?(data||[]).map(x=>`<div class="entry"><div><b>${escapeHtml(x.description)}</b><small>${x.entry_date}</small></div><strong class="${x.kind}">${x.kind==="income"?"+":"−"} ${money(x.amount)}</strong></div>`).join(""):"<p class='muted'>अभी कोई एंट्री नहीं है।</p>";
  window.myEntries=data||[];
 }
-function escapeHtml(s)
+function escapeHtml(s)$("csvBtn").onclick=()=>{
+ const rows=[
+  ["तारीख","विवरण","प्रकार","रकम"],
+  ...(window.myEntries||[]).map(x=>[
+   x.entry_date,x.description,x.kind,x.amount
+  ])
+ ];
+ const csv=rows.map(r=>r.map(v=>'"'+String(v??"").replaceAll('"','""')+'"').join(",")).join("\n");
+ const a=document.createElement("a");
+ a.href=URL.createObjectURL(new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"}));
+ a.download="night-kharcha.csv";
+ a.click();
+ URL.revokeObjectURL(a.href);
+};
 async function loadAdmin(){
  const {data:role}=await supabase.from("user_roles").select("role").eq("user_id",currentUser.id).maybeSingle();
  if(role?.role!=="admin")return;
