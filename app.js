@@ -1,8 +1,8 @@
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 
 // README-HINDI.txt में दिए गए निर्देशों के अनुसार ये दो मान भरो।
-const SUPABASE_URL = "PASTE_YOUR_SUPABASE_PROJECT_URL";
-const SUPABASE_ANON_KEY = "PASTE_YOUR_SUPABASE_ANON_KEY";
+const SUPABASE_URL = "https://ygqromtyqhrdpddsynja.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_CzJDBpguWinkIv-eMgbI5A_hZp4GNqD";
 const configured = !SUPABASE_URL.startsWith("PASTE_") && !SUPABASE_ANON_KEY.startsWith("PASTE_");
 const $ = (id) => document.getElementById(id);
 let supabase, currentUser;
